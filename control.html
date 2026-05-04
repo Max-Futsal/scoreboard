@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" href="styles/control_styles.css">
+    </head>
+    <body>
+        <div class="control">
+            <div class="timer-control center-text section">TIMER CONTROL
+                <div id="timeDisplay">20:00</div>
+            
+            <div id="timer-adjuster">
+                <div class="center-text">Timer Adjuster</div>
+                <button class=button id="minus10">-10s</button>
+                <button class=button id="minus1">-1s</button>
+                <button class=button id="plus1">+1s</button>
+                <button class=button id="plus10">+10s</button>
+
+                <button class=button id="set20">20:00</button>
+                <button class=button id="set10">10:00</button>
+                <button class=button id="set5">05:00</button>
+
+            </div>
+            <div id = "timer-set">
+                <div class="center-text">Timer Control</div>
+                <button class=button id="start">START</button>
+                <button class=button id="pause">PAUSE</button>
+                <button class=button id="reset">RESET TIMER</button>
+            </div>
+            </div>
+            <div class="score-control center-text section">SCORE CONTROL
+                <div id="home-team" class="panel">
+                <div>HOME TEAM</div>
+                <button class=button id="home-plus">+1</button>
+                <button class=button id="home-minus">-1</button>
+                </div>
+                <div id="away-team" class="panel">
+                <div>AWAY TEAM</div>
+                <button class=button id="away-plus">+1</button>
+                <button class=button id="away-minus">-1</button>
+                </div>
+                <button class=button id="resetGoals">Reset Goals</button>
+            </div>
+
+            <div class="fouls-control center-text section">FOULS CONTROL
+                <div id="fouls-home" class="panel">
+                <div>Home Fouls</div>
+                <button class=button id="home-fouls-plus">+1</button>
+                <button class=button id="home-fouls-minus">-1</button>
+                </div>
+
+                <div id ="fouls-away" class="panel">
+                <div>Away Fouls</div>
+                <button class=button id="away-fouls-plus">+1</button>
+                <button class=button id="away-fouls-minus">-1</button>
+                </div>
+
+                <button class=button id="resetFouls">Reset Fouls</button>
+            </div>
+
+            <div class="team-control section">
+                <div class="title">TEAM CONTROL</div>
+
+                <div class="teamA">
+                    <input type="text" id="input-teamA" value="HOME">
+                </div>
+                <div class="teamB">
+                    <input type="text" id="input-teamB" value="AWAY">
+                </div>
+
+                <div class="logo-control">
+                    <img id="previewA" class="logo-preview" src="">
+
+                    <label for="logo-teamA" class="button">Upload Logo</label>
+                    <input type="file" id="logo-teamA" accept="image/*" hidden>
+                </div>
+
+                <div class="logo-control">
+                    <img id="previewB" class="logo-preview" src="">
+
+                    <label for="logo-teamA" class="button">Upload Logo</label>
+                    <input type="file" id="logo-teamB" accept="image/*" hidden>
+                </div>
+
+                <div class="team-color-control">
+                    <input type="color" id="color-teamA">
+                </div>
+
+                <div class="team-color-control">
+                    <input type="color" id="color-teamB">
+                </div>
+                    <button class="button" id="setTeamA">Set Home Team</button>
+                    <button class="button" id="setTeamB">Set Away Team</button>
+
+            </div>
+        </div>
+
+        <script> 
+            let time = 1200;
+            let running = false;
+            homeScore = parseInt(localStorage.getItem("homeScore")) || 0;
+            awayScore = parseInt(localStorage.getItem("awayScore")) || 0;
+            homeFouls = parseInt(localStorage.getItem("foulsA")) || 0;
+            awayFouls = parseInt(localStorage.getItem("foulsB")) || 0;
+
+            setInterval(function() {
+                if (running && time > 0) {
+                    time--;
+                    localStorage.setItem("minutage", time)
+                }
+            }, 1000);
+
+            document.getElementById("start").onclick = function () {
+                running=true;
+            };
+
+            document.getElementById("pause").onclick = function () {
+                running=false;
+            };
+
+            document.getElementById("reset").onclick = function () {
+                time = 1200;
+                localStorage.setItem("minutage", time);
+            };
+
+            function updateDisplay() {
+                let minutes = Math.floor(time / 60);
+                let seconds = time % 60;
+
+                if (seconds < 10) {
+                    seconds = "0" + seconds;
+                }
+
+                document.getElementById("timeDisplay").innerText = 
+                minutes + ":" + seconds;
+            }
+
+            setInterval(updateDisplay, 200);
+
+            document.getElementById("minus10").onclick = function() {
+                time = time - 10;
+
+                if (time < 0) {
+                    time = 0;
+                }
+
+                localStorage.setItem("minutage", time)
+            };
+
+            document.getElementById("minus1").onclick = function() {
+                time = time - 1;
+
+                if (time < 0) {
+                    time = 0;
+                }
+
+                localStorage.setItem("minutage", time)
+            };
+
+            document.getElementById("plus1").onclick = function() {
+                time = time + 1;
+                localStorage.setItem("minutage", time)
+            };
+
+            document.getElementById("plus10").onclick = function() {
+                time = time + 10;
+                localStorage.setItem("minutage", time)
+            };
+
+            document.getElementById("set20").onclick = function() {
+                time = 1200;
+                localStorage.setItem("minutage", time)
+            };
+
+            document.getElementById("set10").onclick = function() {
+                time = 600;
+                localStorage.setItem("minutage", time)
+            };
+
+            document.getElementById("set5").onclick = function() {
+                time = 300;
+                localStorage.setItem("minutage", time)
+            };
+
+            function updateScoreboard() {
+                localStorage.setItem("homeScore", homeScore);
+                localStorage.setItem("awayScore", awayScore)
+            };
+
+            document.getElementById("home-plus").onclick = function () {
+                homeScore++;
+                updateScoreboard();
+            };
+
+            document.getElementById("home-minus").onclick = function () {
+                if (homeScore > 0) homeScore--;
+                updateScoreboard();
+            };
+
+            document.getElementById("away-plus").onclick = function () {
+                awayScore++;
+                updateScoreboard();
+            };
+
+            document.getElementById("away-minus").onclick = function () {
+                if (awayScore > 0) awayScore--;
+                updateScoreboard();
+            };
+
+            document.getElementById("resetGoals").onclick = function () {
+                homeScore = 0;
+                awayScore = 0;
+                updateScoreboard();
+            };
+
+            function updateFouls () {
+                localStorage.setItem("foulsA", homeFouls);
+                localStorage.setItem("foulsB", awayFouls);
+            };
+
+            document.getElementById("home-fouls-plus").onclick = function () {
+                if (homeFouls < 5) homeFouls++;
+                updateFouls();
+            };
+
+            document.getElementById("home-fouls-minus").onclick = function () {
+                if (homeFouls > 0) homeFouls--;
+                updateFouls();
+            };
+
+            document.getElementById("away-fouls-plus").onclick = function () {
+                if (awayFouls < 5) awayFouls++;
+                updateFouls();
+            };
+
+            document.getElementById("away-fouls-minus").onclick = function () {
+                if (awayFouls > 0) awayFouls--;
+                updateFouls();
+            };
+
+            document.getElementById("resetFouls").onclick = function () {
+                homeFouls = 0;
+                awayFouls = 0;
+                updateFouls();
+            };
+
+            function saveLogo(inputId, storageKey) {
+                const fileInput = document.getElementById(inputId);
+                const file = fileInput.files[0];
+
+                if (!file) return;
+
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    localStorage.setItem(storageKey, e.target.result);
+                };
+
+                reader.readAsDataURL(file);
+            }
+            document.getElementById("setTeamA").onclick = function () {
+                let name = document.getElementById("input-teamA").value;
+                localStorage.setItem("teamA", name);
+
+                saveLogo("logo-teamA", "logoA")
+            };
+
+            document.getElementById("setTeamB").onclick = function () {
+                let name = document.getElementById("input-teamB").value;
+                localStorage.setItem("teamB", name);
+
+                saveLogo("logo-teamB", "logoB")
+            };
+
+            document.getElementById("logo-teamA").onchange = function () {
+                const file = this.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    document.getElementById("previewA").src = e.target.result;
+                };
+
+                reader.readAsDataURL(file);
+            };
+
+            document.getElementById("logo-teamB").onchange = function () {
+                const file = this.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    document.getElementById("previewB").src = e.target.result;
+                };
+
+                reader.readAsDataURL(file);
+            };
+
+            document.getElementById("color-teamA").oninput = function () {
+                localStorage.setItem("colorA", this.value);
+            };
+
+            document.getElementById("color-teamB").oninput = function () {
+                localStorage.setItem("colorB", this.value);
+            };
+        </script>
+    </body>
+</html>

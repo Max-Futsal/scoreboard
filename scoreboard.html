@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" href="styles/scoreboard_styles.css">
+    </head>
+    <body>
+
+      <div class="scoreboard-wrapper">
+<div class="scoreboard">
+  <div class="timer-container">
+  <div class="timer">
+    <div id="minutage">20:00</div>
+      <div class="period" id="period">2nd HALF</div>
+  </div>
+  </div>
+  <div class="teams">
+    <div class="team-block">
+    <div class="team-block-a">
+      <img src="" class="logo"></img> 
+      <div class="teams" id="teamA"></div>
+      </div>
+      <div class="score" id="score-a">0</div>
+    </div>
+
+    <div class="divider-container">
+      <div class="divider">-</div>
+    </div>
+
+    <div class="team-block">
+      <div class="score" id="score-b">0</div>
+          <div class="team-block-b">
+      <div class="teams" id="teamB"></div>
+      <img src="" class="logo"></img> 
+          </div>
+    </div>
+  </div>
+  
+</div>
+<div class="scoreboard-extension">
+      <div class="fouls" id="fouls-b">
+      </div>
+      <div class="fouls" id="fouls-a">
+      </div>
+
+</div>
+</div>
+<script>
+  let homeScore = 0;
+  let awayScore = 0;
+
+  function loadScores() {
+    homeScore = localStorage.getItem("homeScore") || 0;
+    awayScore = localStorage.getItem("awayScore") || 0;
+
+    document.getElementById("score-a").innerText = homeScore;
+    document.getElementById("score-b").innerText = awayScore;
+  };
+  function updateScoreboardTimer() {
+    let time = localStorage.getItem("minutage");
+
+    if (time !== null) {
+      time = parseInt(time);
+
+      let minutes = Math.floor(time / 60);
+      let seconds = time % 60;
+
+      if (seconds < 10) {
+        seconds = "0" + seconds;
+      }
+
+      document.getElementById("minutage").innerText =
+      minutes + ":" + seconds;
+    }
+  };
+
+  setInterval(updateScoreboardTimer, 200)
+
+  function startSync() {
+    setInterval(() => {
+      loadScores ();
+    }, 200);
+  };
+
+  loadScores();
+  startSync();
+
+  function renderFouls () {
+    let home = parseInt(localStorage.getItem("foulsA")) || 0;
+    let away = parseInt(localStorage.getItem("foulsB")) || 0;
+
+    const homeEl = document.getElementById("fouls-b");
+    const awayEl = document.getElementById("fouls-a");
+
+    homeEl.innerText = 
+    "● ".repeat(home) + "○ ".repeat(5- home);
+
+    awayEl.innerText = 
+    "● ".repeat(away) + "○ ".repeat(5 - away);
+
+    homeEl.classList.toggle("full", home === 5);
+    awayEl.classList.toggle("full", away === 5);
+  };
+
+  setInterval(renderFouls, 200);
+
+  function updateTeamNames () {
+    let teamA = localStorage.getItem("teamA") || "HOME";
+    let teamB = localStorage.getItem("teamB") || "AWAY";
+
+    document.getElementById("teamA").innerText = teamA;
+    document.getElementById("teamB").innerText = teamB;
+  };
+
+  setInterval(updateTeamNames, 200);
+
+  function updateLogos() {
+    let logoA = localStorage.getItem("logoA");
+    let logoB = localStorage.getItem("logoB");
+
+    if (logoA) {
+      document.querySelector(".team-block-a .logo").src = logoA;
+    }
+
+    if (logoB) {
+      document.querySelector(".team-block-b .logo").src = logoB;
+    }
+  }
+
+  setInterval(updateLogos, 200);
+
+  function updateColors() {
+    let colorA = localStorage.getItem("colorA");
+    let colorB = localStorage.getItem("colorB");
+
+    if (colorA) {
+      document.querySelector(".team-block-a").style.background = colorA;
+    }
+
+    if (colorB) {
+      document.querySelector(".team-block-b").style.background = colorB;
+    }
+  };
+
+  setInterval(updateColors, 200);
+</script>
+    </body>
+</html>
