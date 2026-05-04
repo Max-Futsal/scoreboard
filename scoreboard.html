@@ -2,6 +2,21 @@
 <html>
     <head>
         <link rel="stylesheet" href="styles/scoreboard_styles.css">
+        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+        <script>
+  const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_DOMAIN",
+    databaseURL: "YOUR_DB_URL",
+    projectId: "YOUR_PROJECT_ID",
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const db = firebase.database();
+</script>
     </head>
     <body>
 
@@ -48,100 +63,172 @@
   let homeScore = 0;
   let awayScore = 0;
 
-  function loadScores() {
-    homeScore = localStorage.getItem("homeScore") || 0;
-    awayScore = localStorage.getItem("awayScore") || 0;
+  // function loadScores() {
+  //   homeScore = localStorage.getItem("homeScore") || 0;
+  //   awayScore = localStorage.getItem("awayScore") || 0;
 
-    document.getElementById("score-a").innerText = homeScore;
-    document.getElementById("score-b").innerText = awayScore;
-  };
-  function updateScoreboardTimer() {
-    let time = localStorage.getItem("minutage");
+  //   document.getElementById("score-a").innerText = homeScore;
+  //   document.getElementById("score-b").innerText = awayScore;
+  // };
 
-    if (time !== null) {
-      time = parseInt(time);
+  //   function startSync() {
+  //   setInterval(() => {
+  //     loadScores ();
+  //   }, 200);
+  // };
 
-      let minutes = Math.floor(time / 60);
-      let seconds = time % 60;
+  // loadScores();
+  // startSync();
 
-      if (seconds < 10) {
-        seconds = "0" + seconds;
-      }
+  db.ref("score/home").on("value", (snapshot) => {
+  document.getElementById("score-a").innerText = snapshot.val() || 0;
+});
 
-      document.getElementById("minutage").innerText =
+db.ref("score/away").on("value", (snapshot) => {
+  document.getElementById("score-b").innerText = snapshot.val() || 0;
+});
+
+  // function updateScoreboardTimer() {
+  //   let time = localStorage.getItem("minutage");
+
+  //   if (time !== null) {
+  //     time = parseInt(time);
+
+  //     let minutes = Math.floor(time / 60);
+  //     let seconds = time % 60;
+
+  //     if (seconds < 10) {
+  //       seconds = "0" + seconds;
+  //     }
+
+  //     document.getElementById("minutage").innerText =
+  //     minutes + ":" + seconds;
+  //   }
+  // };
+
+  // setInterval(updateScoreboardTimer, 200)
+
+  db.ref("timer").on("value", (snapshot) => {
+  let time = snapshot.val();
+
+  if (time !== null) {
+    let minutes = Math.floor(time / 60);
+    let seconds = time % 60;
+
+    if (seconds < 10) seconds = "0" + seconds;
+
+    document.getElementById("minutage").innerText =
       minutes + ":" + seconds;
-    }
-  };
+  }
+});
 
-  setInterval(updateScoreboardTimer, 200)
 
-  function startSync() {
-    setInterval(() => {
-      loadScores ();
-    }, 200);
-  };
+  // function renderFouls () {
+  //   let home = parseInt(localStorage.getItem("foulsA")) || 0;
+  //   let away = parseInt(localStorage.getItem("foulsB")) || 0;
 
-  loadScores();
-  startSync();
+  //   const homeEl = document.getElementById("fouls-b");
+  //   const awayEl = document.getElementById("fouls-a");
 
-  function renderFouls () {
-    let home = parseInt(localStorage.getItem("foulsA")) || 0;
-    let away = parseInt(localStorage.getItem("foulsB")) || 0;
+  //   homeEl.innerText = 
+  //   "● ".repeat(home) + "○ ".repeat(5- home);
 
-    const homeEl = document.getElementById("fouls-b");
-    const awayEl = document.getElementById("fouls-a");
+  //   awayEl.innerText = 
+  //   "● ".repeat(away) + "○ ".repeat(5 - away);
 
-    homeEl.innerText = 
-    "● ".repeat(home) + "○ ".repeat(5- home);
+  //   homeEl.classList.toggle("full", home === 5);
+  //   awayEl.classList.toggle("full", away === 5);
+  // };
 
-    awayEl.innerText = 
+  // setInterval(renderFouls, 200);
+
+  db.ref("fouls").on("value", (snapshot) => {
+  const data = snapshot.val() || {};
+
+  let home = data.home || 0;
+  let away = data.away || 0;
+
+  const homeEl = document.getElementById("fouls-b");
+  const awayEl = document.getElementById("fouls-a");
+
+  homeEl.innerText = 
+    "● ".repeat(home) + "○ ".repeat(5 - home);
+
+  awayEl.innerText = 
     "● ".repeat(away) + "○ ".repeat(5 - away);
 
-    homeEl.classList.toggle("full", home === 5);
-    awayEl.classList.toggle("full", away === 5);
-  };
+  homeEl.classList.toggle("full", home === 5);
+  awayEl.classList.toggle("full", away === 5);
+});
 
-  setInterval(renderFouls, 200);
+  // function updateTeamNames () {
+  //   let teamA = localStorage.getItem("teamA") || "HOME";
+  //   let teamB = localStorage.getItem("teamB") || "AWAY";
 
-  function updateTeamNames () {
-    let teamA = localStorage.getItem("teamA") || "HOME";
-    let teamB = localStorage.getItem("teamB") || "AWAY";
+  //   document.getElementById("teamA").innerText = teamA;
+  //   document.getElementById("teamB").innerText = teamB;
+  // };
 
-    document.getElementById("teamA").innerText = teamA;
-    document.getElementById("teamB").innerText = teamB;
-  };
+  // setInterval(updateTeamNames, 200);
 
-  setInterval(updateTeamNames, 200);
+  db.ref("teams").on("value", (snapshot) => {
+  const data = snapshot.val() || {};
 
-  function updateLogos() {
-    let logoA = localStorage.getItem("logoA");
-    let logoB = localStorage.getItem("logoB");
+  document.getElementById("teamA").innerText = data.home || "HOME";
+  document.getElementById("teamB").innerText = data.away || "AWAY";
+});
 
-    if (logoA) {
-      document.querySelector(".team-block-a .logo").src = logoA;
-    }
+  // function updateLogos() {
+  //   let logoA = localStorage.getItem("logoA");
+  //   let logoB = localStorage.getItem("logoB");
 
-    if (logoB) {
-      document.querySelector(".team-block-b .logo").src = logoB;
-    }
+  //   if (logoA) {
+  //     document.querySelector(".team-block-a .logo").src = logoA;
+  //   }
+
+  //   if (logoB) {
+  //     document.querySelector(".team-block-b .logo").src = logoB;
+  //   }
+  // }
+db.ref("logos").on("value", (snapshot) => {
+  const data = snapshot.val() || {};
+
+  if (data.home) {
+    document.querySelector(".team-block-a .logo").src = data.home;
   }
 
-  setInterval(updateLogos, 200);
+  if (data.away) {
+    document.querySelector(".team-block-b .logo").src = data.away;
+  }
+});
+  // setInterval(updateLogos, 200);
 
-  function updateColors() {
-    let colorA = localStorage.getItem("colorA");
-    let colorB = localStorage.getItem("colorB");
+  // function updateColors() {
+  //   let colorA = localStorage.getItem("colorA");
+  //   let colorB = localStorage.getItem("colorB");
 
-    if (colorA) {
-      document.querySelector(".team-block-a").style.background = colorA;
-    }
+  //   if (colorA) {
+  //     document.querySelector(".team-block-a").style.background = colorA;
+  //   }
 
-    if (colorB) {
-      document.querySelector(".team-block-b").style.background = colorB;
-    }
-  };
+  //   if (colorB) {
+  //     document.querySelector(".team-block-b").style.background = colorB;
+  //   }
+  // };
 
-  setInterval(updateColors, 200);
+  // setInterval(updateColors, 200);
+
+  db.ref("colors").on("value", (snapshot) => {
+  const data = snapshot.val() || {};
+
+  if (data.home) {
+    document.querySelector(".team-block-a").style.background = data.home;
+  }
+
+  if (data.away) {
+    document.querySelector(".team-block-b").style.background = data.away;
+  }
+});
 </script>
     </body>
 </html>

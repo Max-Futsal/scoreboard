@@ -2,6 +2,20 @@
 <html>
     <head>
         <link rel="stylesheet" href="styles/control_styles.css">
+        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+        <script>
+  const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_DOMAIN",
+    databaseURL: "YOUR_DB_URL",
+    projectId: "YOUR_PROJECT_ID",
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const db = firebase.database();
+</script>
     </head>
     <body>
         <div class="control">
@@ -97,15 +111,29 @@
         <script> 
             let time = 1200;
             let running = false;
-            homeScore = parseInt(localStorage.getItem("homeScore")) || 0;
-            awayScore = parseInt(localStorage.getItem("awayScore")) || 0;
-            homeFouls = parseInt(localStorage.getItem("foulsA")) || 0;
-            awayFouls = parseInt(localStorage.getItem("foulsB")) || 0;
+            let homeScore = 0;
+            let awayScore = 0;
+            let homeFouls = 0;
+            let awayFouls = 0;
+            // homeScore = parseInt(localStorage.getItem("homeScore")) || 0;
+            // awayScore = parseInt(localStorage.getItem("awayScore")) || 0;
+            // homeFouls = parseInt(localStorage.getItem("foulsA")) || 0;
+            // awayFouls = parseInt(localStorage.getItem("foulsB")) || 0;
+db.ref("score").on("value", (snap) => {
+    const data = snap.val() || {};
+    homeScore = data.home || 0;
+    awayScore = data.away || 0;
+});
+            db.ref("minutage").on("value", (snap) => {
+    if (snap.val() !== null) {
+        time = snap.val();
+    }
+});
 
             setInterval(function() {
                 if (running && time > 0) {
                     time--;
-                    localStorage.setItem("minutage", time)
+                    db.ref("minutage").set(time);
                 }
             }, 1000);
 
@@ -119,7 +147,7 @@
 
             document.getElementById("reset").onclick = function () {
                 time = 1200;
-                localStorage.setItem("minutage", time);
+                db.ref("minutage").set(time);
             };
 
             function updateDisplay() {
@@ -143,7 +171,7 @@
                     time = 0;
                 }
 
-                localStorage.setItem("minutage", time)
+                db.ref("minutage").set(time);
             };
 
             document.getElementById("minus1").onclick = function() {
@@ -153,38 +181,45 @@
                     time = 0;
                 }
 
-                localStorage.setItem("minutage", time)
+                db.ref("minutage").set(time);
             };
 
             document.getElementById("plus1").onclick = function() {
                 time = time + 1;
-                localStorage.setItem("minutage", time)
+                db.ref("minutage").set(time);
             };
 
             document.getElementById("plus10").onclick = function() {
                 time = time + 10;
-                localStorage.setItem("minutage", time)
+                db.ref("minutage").set(time);
             };
 
             document.getElementById("set20").onclick = function() {
                 time = 1200;
-                localStorage.setItem("minutage", time)
+                db.ref("minutage").set(time);
             };
 
             document.getElementById("set10").onclick = function() {
                 time = 600;
-                localStorage.setItem("minutage", time)
+                db.ref("minutage").set(time);
             };
 
             document.getElementById("set5").onclick = function() {
                 time = 300;
-                localStorage.setItem("minutage", time)
+                db.ref("minutage").set(time);
             };
 
+            // function updateScoreboard() {
+            //     localStorage.setItem("homeScore", homeScore);
+            //     localStorage.setItem("awayScore", awayScore)
+            // };
+
             function updateScoreboard() {
-                localStorage.setItem("homeScore", homeScore);
-                localStorage.setItem("awayScore", awayScore)
-            };
+    db.ref("score").set({
+        home: homeScore,
+        away: awayScore
+    });
+}
 
             document.getElementById("home-plus").onclick = function () {
                 homeScore++;
@@ -212,10 +247,17 @@
                 updateScoreboard();
             };
 
+            // function updateFouls () {
+            //     localStorage.setItem("foulsA", homeFouls);
+            //     localStorage.setItem("foulsB", awayFouls);
+            // };
+
             function updateFouls () {
-                localStorage.setItem("foulsA", homeFouls);
-                localStorage.setItem("foulsB", awayFouls);
-            };
+    db.ref("fouls").set({
+        home: homeFouls,
+        away: awayFouls
+    });
+}
 
             document.getElementById("home-fouls-plus").onclick = function () {
                 if (homeFouls < 5) homeFouls++;
@@ -243,33 +285,52 @@
                 updateFouls();
             };
 
-            function saveLogo(inputId, storageKey) {
-                const fileInput = document.getElementById(inputId);
-                const file = fileInput.files[0];
+            // function saveLogo(inputId, storageKey) {
+            //     const fileInput = document.getElementById(inputId);
+            //     const file = fileInput.files[0];
 
-                if (!file) return;
+            //     if (!file) return;
 
-                const reader = new FileReader();
+            //     const reader = new FileReader();
 
-                reader.onload = function (e) {
-                    localStorage.setItem(storageKey, e.target.result);
-                };
+            //     reader.onload = function (e) {
+            //         localStorage.setItem(storageKey, e.target.result);
+            //     };
 
-                reader.readAsDataURL(file);
-            }
+            //     reader.readAsDataURL(file);
+            // }
+
+            function saveLogo(inputId, key) {
+    const file = document.getElementById(inputId).files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        db.ref("logos").update({
+            [key]: e.target.result
+        });
+    };
+
+    reader.readAsDataURL(file);
+}
             document.getElementById("setTeamA").onclick = function () {
-                let name = document.getElementById("input-teamA").value;
-                localStorage.setItem("teamA", name);
+    db.ref("teams").update({
+        home: document.getElementById("input-teamA").value,
+        away: document.getElementById("input-teamB").value
+    });
 
-                saveLogo("logo-teamA", "logoA")
-            };
+    saveLogo("logo-teamA", "home");
+};
 
             document.getElementById("setTeamB").onclick = function () {
-                let name = document.getElementById("input-teamB").value;
-                localStorage.setItem("teamB", name);
+    db.ref("teams").update({
+        home: document.getElementById("input-teamA").value,
+        away: document.getElementById("input-teamB").value
+    });
 
-                saveLogo("logo-teamB", "logoB")
-            };
+    saveLogo("logo-teamB", "away");
+};
 
             document.getElementById("logo-teamA").onchange = function () {
                 const file = this.files[0];
@@ -298,12 +359,12 @@
             };
 
             document.getElementById("color-teamA").oninput = function () {
-                localStorage.setItem("colorA", this.value);
-            };
+    db.ref("colors/home").set(this.value);
+};
 
-            document.getElementById("color-teamB").oninput = function () {
-                localStorage.setItem("colorB", this.value);
-            };
+document.getElementById("color-teamB").oninput = function () {
+    db.ref("colors/away").set(this.value);
+};
         </script>
     </body>
 </html>
